@@ -1,5 +1,6 @@
 # Standalone deployment file: copy it anywhere, no repo checkout needed.
 # Optional .env next to it: HOST_PORT, BASE_URL, FILE_TTL_HOURS.
+# Pending uploads live in ./uploads next to this file and survive updates.
 services:
   app:
     image: ghcr.io/anb98/ephemeral-file-server:latest
@@ -10,6 +11,8 @@ services:
       - PORT=3000
       - HOST=0.0.0.0
       - BASE_URL=${BASE_URL:-http://localhost:3000}
-      - UPLOAD_DIR=/tmp/ephemeral-uploads
+      - UPLOAD_DIR=/app/uploads
       - FILE_TTL_HOURS=${FILE_TTL_HOURS:-24}
+    volumes:
+      - ./uploads:/app/uploads
     restart: unless-stopped

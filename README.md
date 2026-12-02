@@ -19,6 +19,7 @@ Container Registry on every push to `master`:
 docker run -d --name ephemeral-file-server --restart unless-stopped \
   -p 3000:3000 \
   -e BASE_URL=http://<your-host>:3000 \
+  -v "$PWD/uploads:/app/uploads" \
   ghcr.io/anb98/ephemeral-file-server:latest
 ```
 
@@ -41,7 +42,9 @@ docker compose up -d
 ```
 
 `BASE_URL` is the public address used to build the links returned by
-`POST /upload`, so set it to however clients reach this host.
+`POST /upload`, so set it to however clients reach this host. Pending uploads
+are stored in `./uploads` next to the compose file, so they survive restarts
+and image updates until they are read or expire.
 
 To update to the latest image:
 
