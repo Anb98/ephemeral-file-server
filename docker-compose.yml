@@ -1,18 +1,18 @@
 # Standalone deployment file: copy it anywhere, no repo checkout needed.
-# Optional .env next to it: HOST_PORT, BASE_URL, FILE_TTL_HOURS.
+# All settings live here; edit them in place for your host.
 # Pending uploads live in ./uploads next to this file and survive updates.
 services:
   app:
     image: ghcr.io/anb98/ephemeral-file-server:latest
     container_name: ephemeral-file-server
     ports:
-      - "${HOST_PORT:-3000}:3000"
+      - "3000:3000" # host:container, change the left side to use another host port
     environment:
+      - BASE_URL=http://localhost:3000 # public address used in upload links
+      - FILE_TTL_HOURS=24
       - PORT=3000
       - HOST=0.0.0.0
-      - BASE_URL=${BASE_URL:-http://localhost:3000}
       - UPLOAD_DIR=/app/uploads
-      - FILE_TTL_HOURS=${FILE_TTL_HOURS:-24}
     volumes:
       - ./uploads:/app/uploads
     restart: unless-stopped

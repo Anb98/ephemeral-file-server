@@ -24,25 +24,19 @@ docker run -d --name ephemeral-file-server --restart unless-stopped \
 ```
 
 Or with Compose — download only `docker-compose.yml` (the deployment file;
-ignore `docker-compose.override.yml`, which is for development), optionally add
-a `.env` next to it, and start it:
+ignore `docker-compose.override.yml`, which is for development), edit its
+values in place, and start it:
 
 ```bash
 mkdir ephemeral-file-server && cd ephemeral-file-server
 curl -fsSLO https://raw.githubusercontent.com/Anb98/ephemeral-file-server/master/docker-compose.yml
-
-# Optional overrides (defaults shown)
-cat > .env <<'EOF'
-HOST_PORT=3000
-BASE_URL=http://localhost:3000
-FILE_TTL_HOURS=24
-EOF
-
+# Edit BASE_URL, FILE_TTL_HOURS and the host port in docker-compose.yml
 docker compose up -d
 ```
 
-`BASE_URL` is the public address used to build the links returned by
-`POST /upload`, so set it to however clients reach this host. Pending uploads
+All settings live in that one file; no `.env` is needed. `BASE_URL` is the
+public address used to build the links returned by `POST /upload`, so set it
+to however clients reach this host. Pending uploads
 are stored in `./uploads` next to the compose file, so they survive restarts
 and image updates until they are read or expire.
 
