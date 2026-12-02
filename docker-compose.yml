@@ -1,3 +1,5 @@
+# Standalone deployment file: copy it anywhere, no repo checkout needed.
+# Optional .env next to it: HOST_PORT, BASE_URL, FILE_TTL_HOURS.
 services:
   app:
     image: ghcr.io/anb98/ephemeral-file-server:latest

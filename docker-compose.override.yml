@@ -1,0 +1,6 @@
+# Development only: auto-loaded by `docker compose` inside a repo checkout so
+# `docker compose up --build` runs your local source. Do not copy this file
+# when deploying; docker-compose.yml alone pulls the published image.
+services:
+  app:
+    build: .

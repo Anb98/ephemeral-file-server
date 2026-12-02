@@ -22,8 +22,9 @@ docker run -d --name ephemeral-file-server --restart unless-stopped \
   ghcr.io/anb98/ephemeral-file-server:latest
 ```
 
-Or with Compose — download only the compose file, optionally add a `.env`
-next to it, and start it:
+Or with Compose — download only `docker-compose.yml` (the deployment file;
+ignore `docker-compose.override.yml`, which is for development), optionally add
+a `.env` next to it, and start it:
 
 ```bash
 mkdir ephemeral-file-server && cd ephemeral-file-server
@@ -97,7 +98,15 @@ pushed to `ghcr.io/anb98/ephemeral-file-server` with these tags:
 Pin a `sha-…` or version tag instead of `latest` when you need reproducible
 deployments. The workflow can also be run manually from the Actions tab.
 
-To build and run the image locally from source:
+To build and run the image locally from source, run Compose inside the repo
+checkout. It auto-loads `docker-compose.override.yml`, which builds the local
+`Dockerfile` instead of pulling the published image:
+
+```bash
+docker compose up --build -d
+```
+
+Or without Compose:
 
 ```bash
 docker build -t ephemeral-file-server .
