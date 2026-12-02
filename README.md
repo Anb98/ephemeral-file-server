@@ -10,7 +10,45 @@ Required Node.js version is **v22.x** and relies on Yarn for package management.
 - **View exactly once:** Fetches an image via a GET endpoint, strictly verifies existence, returns the payload to the requester, and synchronously unlinks it from disk.
 - **Strict Typing:** Completely built relying on `@effect/platform` types without `any` bypasses.
 
-## Setup Instructions
+## Quick start (Docker, no clone needed)
+
+A prebuilt image (`linux/amd64` and `linux/arm64`) is published to the GitHub
+Container Registry on every push to `master`:
+
+```bash
+docker run -d --name ephemeral-file-server --restart unless-stopped \
+  -p 3000:3000 \
+  -e BASE_URL=http://<your-host>:3000 \
+  ghcr.io/anb98/ephemeral-file-server:latest
+```
+
+Or with Compose — download only the compose file, optionally add a `.env`
+next to it, and start it:
+
+```bash
+mkdir ephemeral-file-server && cd ephemeral-file-server
+curl -fsSLO https://raw.githubusercontent.com/Anb98/ephemeral-file-server/master/docker-compose.yml
+
+# Optional overrides (defaults shown)
+cat > .env <<'EOF'
+HOST_PORT=3000
+BASE_URL=http://localhost:3000
+FILE_TTL_HOURS=24
+EOF
+
+docker compose up -d
+```
+
+`BASE_URL` is the public address used to build the links returned by
+`POST /upload`, so set it to however clients reach this host.
+
+To update to the latest image:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+## Development setup
 
 1. **Clone the repository**
 
@@ -45,15 +83,24 @@ yarn build
 yarn start
 ```
 
-## Docker Deployment
+## Docker image
 
-This repository includes a multi-staged minimal `Dockerfile` constructed using standard Alpine node bases.
+The image is built from the multi-stage Alpine `Dockerfile` by the
+[`Publish Docker image`](.github/workflows/docker-publish.yml) workflow and
+pushed to `ghcr.io/anb98/ephemeral-file-server` with these tags:
+
+| Trigger | Tags |
+| --- | --- |
+| Push to `master` | `latest`, `sha-<short-sha>` |
+| Push of a `vX.Y.Z` git tag | `X.Y.Z`, `X.Y`, `sha-<short-sha>` |
+
+Pin a `sha-…` or version tag instead of `latest` when you need reproducible
+deployments. The workflow can also be run manually from the Actions tab.
+
+To build and run the image locally from source:
 
 ```bash
-# Build the extremely lightweight image
 docker build -t ephemeral-file-server .
-
-# Run the container locally mapping port 3000
 docker run -p 3000:3000 -d ephemeral-file-server
 ```
 
